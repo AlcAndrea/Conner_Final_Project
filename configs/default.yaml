@@ -1,0 +1,35 @@
+# Default configuration for the Valorant minimap HPC pipeline.
+# All colors / normalization are in BGR order because OpenCV decodes BGR
+# and we keep that order end-to-end (no per-frame color conversion = less CPU work).
+
+video:
+  # Minimap region of interest in the FULL frame: [x, y, width, height].
+  # These defaults are for 1920x1080 footage with the default HUD minimap size.
+  # Calibrate for your own footage with: python scripts/calibrate_roi.py --video <file>
+  minimap_roi: [24, 24, 400, 400]
+
+model:
+  input_size: 256          # minimap crop is resized to input_size x input_size
+  stride: 4                # heatmap is input_size / stride (64x64)
+  class_names: [ally, enemy, smoke]
+  pretrained_backbone: false
+  mean: [0.406, 0.456, 0.485]   # ImageNet mean, BGR order
+  std: [0.225, 0.224, 0.229]    # ImageNet std, BGR order
+
+inference:
+  score_thresh: 0.35
+  max_dets: 20             # top-K detections per frame (kept on GPU until one small D2H copy)
+
+tracker:
+  max_dist: 20.0           # pixels at input_size resolution
+  max_age: 10              # frames a track survives without a match
+  trail_len: 30
+
+train:
+  steps: 4000
+  batch_size: 32
+  lr: 0.001
+  weight_decay: 0.0001
+  num_workers: 4
+  real_data_dir: null      # optional: folder of labeled real minimap crops (YOLO txt format)
+  real_fraction: 0.5       # fraction of each batch drawn from real data when available

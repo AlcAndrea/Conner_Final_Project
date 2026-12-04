@@ -1,0 +1,11 @@
+clips/
+*.mp4
+.venv/
+__pycache__/
+*.pyc
+checkpoints/
+data/
+results/
+*.docx
+*.nsys-rep
+*.ncu-rep
